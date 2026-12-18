@@ -2,6 +2,28 @@
 
 A 100% client-side **WebGPU + WGSL compute shader** port of the Tiny Differentiable Simulator (TDS) Path Tracer (`SHARC` global illumination, `ReSTIR DI`, `SVGF` temporal + a-trous denoising, `TAA`/`TAAU`, PBR materials with anisotropic GGX, Belcour-Barla thin-film iridescence, Beer-Lambert absorbing glass, and HDR environments) running in **Chrome** (113+) and **Safari** (18+).
 
+**[Open TinyPathTracer in your browser](https://erwincoumans.github.io/tinypathtracer/)**
+
+<table>
+  <tr>
+    <td align="center"><a href="images/cornell.jpg"><img src="images/thumbs/cornell.jpg" width="260" alt="Cornell Box"></a><br><sub>1 · Cornell Box</sub></td>
+    <td align="center"><a href="images/hotel.jpg"><img src="images/thumbs/hotel.jpg" width="260" alt="Hotel Lobby"></a><br><sub>2 · Hotel Lobby</sub></td>
+    <td align="center"><a href="images/sponza.jpg"><img src="images/thumbs/sponza.jpg" width="260" alt="Crytek Sponza"></a><br><sub>3 · Crytek Sponza</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="images/mori_knob.jpg"><img src="images/thumbs/mori_knob.jpg" width="260" alt="Mori Knob"></a><br><sub>4 · Mori Knob</sub></td>
+    <td align="center"><a href="images/fireplace_room.jpg"><img src="images/thumbs/fireplace_room.jpg" width="260" alt="Fireplace Room"></a><br><sub>5 · Fireplace Room</sub></td>
+    <td align="center"><a href="images/living_room.jpg"><img src="images/thumbs/living_room.jpg" width="260" alt="Living Room"></a><br><sub>6 · Living Room</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="images/cornell2026.jpg"><img src="images/thumbs/cornell2026.jpg" width="260" alt="Cornell Box 2026"></a><br><sub>7 · Cornell Box 2026</sub></td>
+    <td align="center"><a href="images/atrium.jpg"><img src="images/thumbs/atrium.jpg" width="260" alt="Marble Atrium"></a><br><sub>8 · Marble Atrium</sub></td>
+    <td align="center"><a href="images/chess.jpg"><img src="images/thumbs/chess.jpg" width="260" alt="Chess Set"></a><br><sub>9 · Chess Set</sub></td>
+  </tr>
+</table>
+
+Click a scene for its 3840×2160 render (TDS's CUDA path tracer, which this WebGPU version ports: `pathtracer_demo.py <scene> --headless 512 --width 3840 --height 2160 --scale 1`).
+
 ## Scenes (Hosted Locally under `./assets/` + Cached in Browser IndexedDB)
 1. **Cornell Box (2 Spheres)** *(default)* — `./assets/CornellBox.zip` (`CornellBox-Sphere.obj`)
 2. **Hotel Lobby** — Procedural TDS Hotel Lobby (`build_atrium(hotel=True)`)
