@@ -1,6 +1,6 @@
 // Interactive 100% client-side WebGPU TinyPathTracer app matching
 // python/examples/pathtracer_demo.py (loads original upstream URLs into IndexedDB cache,
-// starts with Cornell Box with 2 spheres, runs statically on GitHub Pages).
+// starts with the holiday still life (scene 0), runs statically on GitHub Pages).
 
 import { WebGPUPathTracer, VIEW_NAMES, TONEMAP_NAMES } from './pathtracer.js';
 import { clearAssetCache } from './asset_cache.js';
@@ -348,7 +348,7 @@ async function main() {
     else { calib = null; resizeViewport(); }
   });
 
-  // Auto: the quality is chosen from a measurement at startup, on the first scene (the Cornell box), in rounds of
+  // Auto: the quality is chosen from a measurement at startup, on the opening scene, in rounds of
   // at least MEASURE_SECONDS: after WARMUP frames, each frame waits for the GPU to finish the one before
   // (onSubmittedWorkDone), so its time is the GPU's, not the display's refresh rate. From the median time, the
   // best resolution and trace scale whose predicted time fits the frame budget are chosen (the cost goes with the
@@ -378,7 +378,9 @@ async function main() {
   // of screen) between visits: each scene is timed the first time it shows, not at every visit
   const perfKey = (sceneId = currentSceneId) => {
     const i = pt.adapter?.info || {};
-    return `tds_perf_v2|${sceneId}|${i.vendor}|${i.architecture}|${i.device}|${i.description}|` +
+    const revision = MODELS.find(m => m.id === sceneId)?.revision;
+    const sceneKey = revision ? `${sceneId}@${revision}` : sceneId;
+    return `tds_perf_v2|${sceneKey}|${i.vendor}|${i.architecture}|${i.device}|${i.description}|` +
       (touchPhone ? 'phone' : autoTop);
   };
   function applyQuality(d, sc) {
@@ -477,6 +479,13 @@ async function main() {
 
     setProgress(`Uploading ${sceneDesc.label || sceneDesc.name}`, 'Building SAH BVH & GPU buffers...', 0.92);
     currentStats = pt.loadScene(sceneDesc);
+    // One glossy sample converges over time on phones. Bound long glass/metal
+    // chains for the holiday scene, while keeping other scenes' settings intact.
+    pt.settings.coatSamples = sceneDesc.settings?.coatSamples ?? 2;
+    if (touchPhone && currentSceneId === 'holiday') {
+      pt.settings.coatSamples = 1;
+      pt.settings.specBounces = Math.min(pt.settings.specBounces, 8);
+    }
 
     const orb = (sceneDesc.cornellCameras && sceneDesc.cornellCameras[cornellCamName]) || sceneDesc.orbitCamera;
     cam.setOrbit(orb);
@@ -521,9 +530,9 @@ async function main() {
     syncUiFromSettings();
   }
 
-  // Start with Cornell Box (2 spheres) by default!
+  // Open the holiday still life (scene 0) unless a scene was requested in the URL.
   resizeViewport();
-  const initialSceneId = params.get('scene') || 'cornell';
+  const initialSceneId = params.get('scene') || 'holiday';
   await selectScene(initialSceneId);
 
   // UI listeners

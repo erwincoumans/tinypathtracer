@@ -6,8 +6,8 @@ A 100% client-side **WebGPU + WGSL compute shader** port of the Tiny Differentia
 
 <table>
   <tr>
-    <td align="center"><a href="images/cornell.jpg"><img src="images/thumbs/cornell.jpg" width="260" alt="Cornell Box"></a><br><sub>1 · Cornell Box</sub></td>
     <td align="center"><a href="images/holiday.png"><img src="images/holiday.png" width="260" alt="Happy Holidays to Ray Tracers"></a><br><sub>0 · Happy Holidays to Ray Tracers</sub></td>
+    <td align="center"><a href="images/cornell.jpg"><img src="images/thumbs/cornell.jpg" width="260" alt="Cornell Box"></a><br><sub>1 · Cornell Box</sub></td>
     <td align="center"><a href="images/hotel.jpg"><img src="images/thumbs/hotel.jpg" width="260" alt="Hotel Lobby"></a><br><sub>2 · Hotel Lobby</sub></td>
   </tr>
   <tr>
@@ -29,11 +29,11 @@ Click a scene for its render (TDS's CUDA path tracer, which this WebGPU version 
 are 3840×2160: `pathtracer_demo.py <scene> --headless 512 --width 3840 --height 2160 --scale 1`).
 
 ## Scenes (Hosted Locally under `./assets/` + Cached in Browser IndexedDB)
-1. **Cornell Box (2 Spheres)** *(default)* — `./assets/CornellBox.zip` (`CornellBox-Sphere.obj`)
-2. **Scene 0 · Happy Holidays to Ray Tracers** (key `0`) — Reference reconstruction with an articulated desk lamp,
+1. **Scene 0 · Happy Holidays to Ray Tracers** *(default; key `0`)* — Reference reconstruction with an articulated desk lamp,
     glazed teapot, porcelain Stanford bunny, metallic ornaments, crystal sphere, evergreen sprigs, raised
     white and soft gold lettering, and warm fairy lights on a polished marble checkerboard. Shared,
     self-contained glTF under `assets/holiday/`; all assets are served locally for GitHub Pages.
+2. **Cornell Box (2 Spheres)** — `./assets/CornellBox.zip` (`CornellBox-Sphere.obj`)
 3. **Hotel Lobby** — Procedural TDS Hotel Lobby (`build_atrium(hotel=True)`)
 4. **Crytek Sponza** — `./assets/sponza.zip`
 5. **Mori Knob** — `./assets/mori_knob.zip`
@@ -43,8 +43,7 @@ are 3840×2160: `pathtracer_demo.py <scene> --headless 512 --width 3840 --height
 9. **Marble Atrium** — Procedural TDS Marble Atrium (`build_atrium(hotel=False)`)
 10. **Chess Set** — Procedural Staunton Chess Set (`pathtracer_chess.py`)
 
-
-Cornell Box remains the default first scene; the holiday scene is second in the scene menu and next/previous navigation, with shortcut `0`.
+The holiday scene opens first by default, with shortcut `0`; Cornell Box is second, with shortcut `1`.
 
 Open scene 0 with `http://127.0.0.1:8080/?scene=0` (or `?scene=holiday`) after starting the local server below.
 Its geometry, camera, and softbox lighting are shared with the CUDA prototype, which uses the sibling
@@ -62,6 +61,12 @@ The renderer uses `pytinyopengl3` interactively and `pytinypathtracer` headlessl
 NumPy, SciPy, trimesh, matplotlib, Pillow, Shapely, and mapbox-earcut (available in `metamorphysics`).
 Use `--demo /path/to/pathtracer_demo.py` for another TDS checkout. The scene is a visual reconstruction,
 with procedural stand-ins for the teapot and lamp, rather than the reference image's original assets.
+
+The optimized holiday asset contains **85,624 triangles**, including **6,027 emissive triangles**,
+and is about **5.2 MB** (down from 220,500 / 11,259 / 10.5 MB). The mesh simplification targets
+subpixel bulbs, wires, needles, and oversampled curved surfaces. Phones use one glossy coat sample
+and at most eight specular bounces; desktop uses two samples and fourteen bounces. Automatic
+resolution measurement still chooses the trace scale for each device.
 
 For comparisons at the reference's exact pixel coordinates:
 

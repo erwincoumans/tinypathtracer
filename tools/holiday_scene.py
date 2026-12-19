@@ -100,7 +100,7 @@ class Scene:
                 faces.extend([(a, b, b + sides), (a, b + sides, a + sides)])
         self.add(material, trimesh.Trimesh(verts, faces, process=False))
 
-    def lathe(self, material, center, profile, direction=(0, 1, 0), sides=80):
+    def lathe(self, material, center, profile, direction=(0, 1, 0), sides=48):
         import trimesh
         # Profile traverses bottom to top; normals point outward.
         angles = np.arange(sides) * 2 * math.pi / sides
@@ -289,7 +289,7 @@ def build():
 
     # Teapot: continuous curved body and lid, swept tapered spout, oval handle.
     cx, cy, cz = -1.0, 1.715, .17
-    def profile(points, count=60):
+    def profile(points, count=40):
         h = np.array([p[1] for p in points])
         r = np.array([p[0] for p in points])
         ys = np.linspace(h[0], h[-1], count)
@@ -298,24 +298,23 @@ def build():
              (.50, .49), (.43, .62), (.32, .64)]))
     s.lathe(tea, (cx, cy, cz), profile([(.0, .638), (.34, .641), (.40, .66), (.33, .70), (.03, .73)]))
     s.lathe(tea, (cx, cy, cz), [(.03, .72), (.055, .75), (.065, .80), (.10, .82), (.09, .855), (0, .86)])
-    t = np.linspace(0, 1, 55)
+    t = np.linspace(0, 1, 40)
     sp = CubicSpline([0, .35, .7, 1], [[cx+.43, cy+.19, cz], [cx+.72, cy+.29, cz],
                      [cx+.84, cy+.61, cz], [cx+1.04, cy+.68, cz]])(t)
-    s.tube(tea, sp, .135 * (1-t) ** 1.2 + .025, sides=32)
+    s.tube(tea, sp, .135 * (1-t) ** 1.2 + .025, sides=20)
     # Inner spout rim, a small dark recess visible at the opening.
     s.lathe(dark, sp[-1] - (sp[-1]-sp[-2])*.4, [(.019, 0), (.019, .006)],
             direction=(sp[-1]-sp[-2])/np.linalg.norm(sp[-1]-sp[-2]), sides=24)
     handle = CubicSpline([0, .25, .5, .75, 1],
                          [[cx-.43,cy+.53,cz], [cx-.78,cy+.56,cz], [cx-.86,cy+.42,cz],
-                          [cx-.72,cy+.22,cz], [cx-.43,cy+.12,cz]])(np.linspace(0, 1, 80))
-    s.tube(tea, handle, .049, 16)
+                          [cx-.72,cy+.22,cz], [cx-.43,cy+.12,cz]])(np.linspace(0, 1, 60))
+    s.tube(tea, handle, .049, 12)
 
     # Stanford bunny, with its characteristic asymmetric ears and haunches.
     bunny = np.load(ASSETS / "sources/bunny.npz")
     mesh = trimesh.Trimesh(bunny["vertices"], bunny["faces"], process=False)
-    # A subdivision smooths the original scan's small triangles without changing its silhouette.
-    mesh = mesh.subdivide()
-    trimesh.smoothing.filter_taubin(mesh, lamb=.35, nu=.4, iterations=2)
+    # Keep the original scan topology and smooth vertex normals: subdivision adds
+    # no scan detail and is unnecessary at the bunny's size in the image.
     mesh.apply_transform(trimesh.transformations.rotation_matrix(math.radians(-12), [0, 1, 0]))
     mesh.apply_scale(1.27 / mesh.extents[1])
     lo, hi = mesh.bounds
@@ -324,7 +323,7 @@ def build():
 
     # Ornaments, each with a corrugated metal crown and wire hanging loop.
     def ornament(mat, center, radius, tilt=0):
-        s.sphere(mat, center, radius, detail=4)
+        s.sphere(mat, center, radius, detail=3)
         axis = np.array([math.sin(tilt), math.cos(tilt), 0])
         top = np.array(center) + axis * radius
         s.lathe(gold if mat != silver else silver, top,
@@ -340,7 +339,7 @@ def build():
     ornament(ruby, (2.65, .57, .15), .56, .25)
     ornament(silver, (1.85, .36, 1.00), .34, -.5)
     ornament(glass, (3.15, .35, .70), .34, .1)
-    s.sphere(brightglass, (.08, .44, 1.45), .43, detail=5)
+    s.sphere(brightglass, (.08, .44, 1.45), .43, detail=4)
 
     # Architect's task lamp: weighted base, two paired arms, joints, springs, hollow shade.
     s.lathe(lampmetal, (-3.10, 0, 1.75), [(0, .015), (.46, .015), (.55, .05), (.56, .07),
@@ -386,7 +385,15 @@ def build():
                 for layer in [0, 1]:
                     n = .12 * (1-.45*t) * rng.uniform(.8, 1.3)
                     d = side*sign*.85 + direction*.40 + np.array([0, .4+layer*.7, 0])
-                    s.tube(pine[int(rng.integers(3))], [p, p+n*d], [.0055, .0005], 4)
+                    # A three-face tapered needle preserves the tiny silhouette while
+                    # avoiding the eight triangles of the old four-sided tube.
+                    axis = d / np.linalg.norm(d)
+                    u = np.cross(axis, [0, 1, 0]); u /= np.linalg.norm(u)
+                    v = np.cross(axis, u)
+                    ring = [p + .0055*(math.cos(a)*u+math.sin(a)*v)
+                            for a in [0, 2*math.pi/3, 4*math.pi/3]]
+                    s.add(pine[int(rng.integers(3))], trimesh.Trimesh(
+                        [*ring, p+n*d], [[0,1,3],[1,2,3],[2,0,3]], process=False))
     for center in [(-2.35, .065, 1.20), (2.6, .055, 1.1), (.62, 1.11, .5)]:
         for a in np.linspace(-.4, 2*math.pi-.4, 10, endpoint=False):
             sprig(center, [math.cos(a), rng.uniform(-.01, .06), math.sin(a)], rng.uniform(.35, .7))
@@ -396,7 +403,7 @@ def build():
             for i in range(8):
                 a = (i+row*.5)*math.pi/4
                 r = .09*math.sin((row+1)*math.pi/8)
-                s.sphere(bark, (x+r*math.cos(a), y+row*.035, z+r*math.sin(a)), (.045,.03,.025), detail=1)
+                s.sphere(bark, (x+r*math.cos(a), y+row*.035, z+r*math.sin(a)), (.045,.03,.025), detail=0)
 
     # Draped copper fairy-light cable, with tiny warm LED capsules along its length.
     def string(points, lights, floor=False):
@@ -404,14 +411,16 @@ def build():
         ts = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
         ts /= ts[-1]
         curve = CubicSpline(ts, points, bc_type="natural")
-        s.tube(brass, curve(np.linspace(0, 1, 450)), .006, 6)
+        s.tube(brass, curve(np.linspace(0, 1, 160)), .006, 6)
         for t in np.linspace(.015, .985, lights):
             p = curve(t)
             d = rng.normal(size=3); d[1] = abs(d[1])+.5
             d /= np.linalg.norm(d)
-            s.tube(brass, [p, p+d*.028], .009, 6)
-            s.tube(floortips if floor else bulbglass, [p+d*.025, p+d*.074], [.015, .009], 8)
-            s.sphere(floorbulbs if floor else bulbs, p+d*.066, .013, detail=1)
+            s.tube(brass, [p, p+d*.028], .009, 4)
+            # Fewer facets on subpixel emitters; match the old emitting surface area.
+            s.tube(floortips if floor else bulbglass, [p+d*.025, p+d*.074],
+                   [.015*1.04, .009*1.04], 4)
+            s.sphere(floorbulbs if floor else bulbs, p+d*.066, .013*1.104, detail=0)
     string([[-3.4,.07,1.9],[-2.85,.07,1.5],[-2.45,.09,2.15],[-1.5,.05,1.95],[-.8,.1,2.3],
             [.1,.08,2.1],[1,.08,2.25],[1.8,.09,1.92],[2.6,.1,2.1],[3.4,.09,1.6],[3.55,.12,.65]], 34, floor=True)
     # Follow the rotated plinth closely: the emissive capsules light the adjoining stone.
@@ -425,7 +434,7 @@ def build():
     # Lamp's power cord on the floor.
     cord = CubicSpline(np.arange(6), [[-3.02,.03,2.1],[-3.5,.02,2.4],[-2.5,.02,2.9],
                       [-2.05,.02,2.7],[-2.3,.02,2.45],[-1.75,.02,2.6]])
-    s.tube(dark, cord(np.linspace(0, 5, 180)), .012, 7)
+    s.tube(dark, cord(np.linspace(0, 5, 100)), .012, 5)
     ASSETS.mkdir(parents=True, exist_ok=True)
     s.save(ASSETS / "holiday.gltf")
 

@@ -21,9 +21,11 @@ try {
   const result = await call('Runtime.evaluate', {
     expression: `(async () => {
       const cache = await import('./js/asset_cache.js');
-      const response = await fetch('./assets/holiday/holiday.gltf?preview=' + Date.now(), {cache:'no-store'});
+      const {MODELS} = await import('./js/scenes.js');
+      const url = MODELS.find(m => m.id === 'holiday').urls[0];
+      const response = await fetch(url + (url.includes('?') ? '&' : '?') + 'preview=' + Date.now(), {cache:'no-store'});
       if (!response.ok) throw new Error('Holiday asset: HTTP ' + response.status);
-      await cache.putCachedAsset('./assets/holiday/holiday.gltf', await response.arrayBuffer());
+      await cache.putCachedAsset(url, await response.arrayBuffer());
       await window.__ptDebug.setScene('holiday');
       document.title = 'Holiday scene — updated ' + new Date().toLocaleTimeString();
       return window.__ptDebug.getStats();

@@ -15,9 +15,18 @@ export const MAT_EMISSIVE = 3;
 export const ASSETS_BASE = './assets';
 export const CORNELL_VIEWS = ['front', 'wide', 'detail', 'caustics'];
 
-// Cornell opens first; the holiday scene follows it (shortcut 0). Other scene keys stay stable.
+// The holiday scene opens first (shortcut 0). Other scene keys stay stable.
 // Hosted directly from same-origin ./assets/ (zero CORS issues on github.io).
 export const MODELS = [
+  {
+    id: 'holiday',
+    key: '0',
+    label: 'Happy Holidays to Ray Tracers',
+    type: 'gltf',
+    revision: 2,
+    urls: [`${ASSETS_BASE}/holiday/holiday.gltf?v=2`],
+    credit: 'Holiday reference reconstruction; Stanford bunny from NVIDIA Warp (Apache-2.0)',
+  },
   {
     id: 'cornell',
     key: '1',
@@ -31,14 +40,6 @@ export const MODELS = [
     sky: null,
     tonemap: 0, // clamp
     exposure: 2.5,
-  },
-  {
-    id: 'holiday',
-    key: '0',
-    label: 'Happy Holidays to Ray Tracers',
-    type: 'gltf',
-    urls: [`${ASSETS_BASE}/holiday/holiday.gltf`],
-    credit: 'Holiday reference reconstruction; Stanford bunny from NVIDIA Warp (Apache-2.0)',
   },
   {
     id: 'hotel',
