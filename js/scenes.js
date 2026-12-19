@@ -15,7 +15,7 @@ export const MAT_EMISSIVE = 3;
 export const ASSETS_BASE = './assets';
 export const CORNELL_VIEWS = ['front', 'wide', 'detail', 'caustics'];
 
-// Exact MODELS order from python/examples/pathtracer_demo.py (keys 1-9)
+// Cornell opens first; the holiday scene follows it (shortcut 0). Other scene keys stay stable.
 // Hosted directly from same-origin ./assets/ (zero CORS issues on github.io).
 export const MODELS = [
   {
@@ -31,6 +31,14 @@ export const MODELS = [
     sky: null,
     tonemap: 0, // clamp
     exposure: 2.5,
+  },
+  {
+    id: 'holiday',
+    key: '0',
+    label: 'Happy Holidays to Ray Tracers',
+    type: 'gltf',
+    urls: [`${ASSETS_BASE}/holiday/holiday.gltf`],
+    credit: 'Holiday reference reconstruction; Stanford bunny from NVIDIA Warp (Apache-2.0)',
   },
   {
     id: 'hotel',
@@ -547,7 +555,7 @@ export async function parseGltfScene(gltf, binChunk, name, environment = null, o
   const cx = 0.5 * (minX + maxX), cy = 0.5 * (minY + maxY), cz = 0.5 * (minZ + maxZ);
   const diag = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) || 4;
 
-  return {
+  const scene = {
     name,
     label: isCornell2026 ? 'Cornell Box 2026' : name,
     textures,
@@ -592,11 +600,32 @@ export async function parseGltfScene(gltf, binChunk, name, environment = null, o
           taaBlend: 0.12,
         },
   };
+  // The prototype exports the same camera and sampled softbox for both renderers.
+  const holiday = gltf.extras?.holiday;
+  if (holiday) {
+    const [corner, u, v, radiance] = holiday.lamp;
+    scene.label = 'Happy Holidays to Ray Tracers';
+    scene.orbitCamera = holiday.camera;
+    scene.lights = {
+      ...scene.lights,
+      skyZenith: [0, 0, 0], skyHorizon: [0, 0, 0], skyGround: [0, 0, 0], sunOn: false,
+      lampOn: true, lampSeen: true, lampQ: corner, lampU: u, lampV: v, lampEmit: radiance,
+    };
+    Object.assign(scene.settings, {
+      exposure: holiday.exposure, specBounces: 14, atrousPasses: 3, clampIndirect: 20,
+    });
+  }
+  return scene;
 }
 
 // -- Unified client-side loaders for all MODELS & dropped files --------------
 
 export async function loadModel(model, onProgress = null) {
+  if (model.type === 'gltf') {
+    const buffer = await fetchCachedAsset(model.urls[0], `Downloading ${model.label}`, onProgress);
+    const gltf = JSON.parse(new TextDecoder().decode(buffer));
+    return parseGltfScene(gltf, null, model.id, null, onProgress);
+  }
   if (model.type === 'hotel') {
     if (onProgress) onProgress('Building Hotel Lobby', 'Generating procedural marble & lobby geometry...', 0.3);
     return buildAtriumScene(true);

@@ -495,7 +495,7 @@ async function main() {
   let loadingSceneId = null;   // (the scene being loaded: the edge buttons step on from it)
   async function selectScene(id) {
     if (loadingLock) return;
-    const model = MODELS.find((m) => m.id === id) || MODELS[0];
+    const model = MODELS.find((m) => m.id === id || m.key === id) || MODELS[0];
     loadingLock = true;
     loadingSceneId = model.id;
     try {
