@@ -20,8 +20,9 @@ const call = (method, params) => new Promise(resolve => {
 try {
   const result = await call('Runtime.evaluate', {
     expression: `(async () => {
-      const cache = await import('./js/asset_cache.js');
-      const {MODELS} = await import('./js/scenes.js');
+      const release = new URL(document.querySelector('script[type="module"][src]').src).search;
+      const cache = await import('./js/asset_cache.js' + release);
+      const {MODELS} = await import('./js/scenes.js' + release);
       const url = MODELS.find(m => m.id === 'holiday').urls[0];
       const response = await fetch(url + (url.includes('?') ? '&' : '?') + 'preview=' + Date.now(), {cache:'no-store'});
       if (!response.ok) throw new Error('Holiday asset: HTTP ' + response.status);

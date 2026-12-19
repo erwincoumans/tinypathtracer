@@ -44,6 +44,9 @@ are 3840×2160: `pathtracer_demo.py <scene> --headless 512 --width 3840 --height
 10. **Chess Set** — Procedural Staunton Chess Set (`pathtracer_chess.py`)
 
 The holiday scene opens first by default, with shortcut `0`; Cornell Box is second, with shortcut `1`.
+App modules use release-versioned URLs as well as the scene asset's versioned cache key, so an updated
+scene catalog cannot reuse older JavaScript. When publishing app code, bump the release in the HTML
+module entry and local module imports together. An already-open page needs a reload to pick up a release.
 
 Open scene 0 with `http://127.0.0.1:8080/?scene=0` (or `?scene=holiday`) after starting the local server below.
 Its geometry, camera, and softbox lighting are shared with the CUDA prototype, which uses the sibling

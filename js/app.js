@@ -2,9 +2,9 @@
 // python/examples/pathtracer_demo.py (loads original upstream URLs into IndexedDB cache,
 // starts with the holiday still life (scene 0), runs statically on GitHub Pages).
 
-import { WebGPUPathTracer, VIEW_NAMES, TONEMAP_NAMES } from './pathtracer.js';
-import { clearAssetCache } from './asset_cache.js';
-import { MODELS, CORNELL_VIEWS, loadModel, loadDroppedFile, getCachedModelIds } from './scenes.js';
+import { WebGPUPathTracer, VIEW_NAMES, TONEMAP_NAMES } from './pathtracer.js?v=20261218-3';
+import { clearAssetCache } from './asset_cache.js?v=20261218-3';
+import { MODELS, CORNELL_VIEWS, loadModel, loadDroppedFile, getCachedModelIds } from './scenes.js?v=20261218-3';
 
 class FlyCamera {
   constructor() {

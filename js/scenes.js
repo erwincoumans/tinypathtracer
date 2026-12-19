@@ -2,10 +2,10 @@
 // python/examples/pathtracer_demo.py (loads original assets from their upstream URLs
 // and caches them locally in browser IndexedDB for GitHub Pages hosting).
 
-import { fetchCachedAsset, putCachedAsset, listCachedUrls } from './asset_cache.js';
-import { extractZip, decodeExr, parseObjScene } from './loaders.js';
-import { buildAtriumScene } from './scene_atrium.js';
-import { buildChessScene } from './scene_chess.js';
+import { fetchCachedAsset, putCachedAsset, listCachedUrls } from './asset_cache.js?v=20261218-3';
+import { extractZip, decodeExr, parseObjScene } from './loaders.js?v=20261218-3';
+import { buildAtriumScene } from './scene_atrium.js?v=20261218-3';
+import { buildChessScene } from './scene_chess.js?v=20261218-3';
 
 export const MAT_LAMBERTIAN = 0;
 export const MAT_METAL = 1;
